@@ -1,0 +1,44 @@
+﻿{
+  // ========== run mode ==========
+  "mode": "single",
+
+  // ========== inference backend ==========
+  "backend": "doubao",
+  "model": "doubao-seed-2-0-lite-260215",
+  "api_base": null,
+  "api_key": null,
+
+  // ========== generation ==========
+  "temperature": 0.1,
+  "max_tokens": 4000,
+  "timeout_sec": 60,
+
+  // ========== communication policy ==========
+  "edge_topk": 8,
+  "comm_threshold": 0,
+
+  // ========== context compaction ==========
+  "max_snapshots": 8,
+  "max_agent_events": 40,
+  "step_concurrency": 10,
+
+  // ========== runtime behavior ==========
+  "strict": false,
+  "overwrite": true,
+  "stop_on_error": false,
+  "gold_count": 3,
+  "max_instances": 0,
+
+  // ========== paths ==========
+  "input": "datasets/io_datasets/0411-typical-multi-turn-commu/input.json",
+  "output": "out/prediction.json",
+  "report_output": "out/report.json",
+  "state_cache_path": "out/agent_state_cache.json",
+  "gold_io_dir": "datasets/io_datasets/0409-IO-samples/IO instances",
+  "input_data_dir": "datasets/io_datasets/0409-IO-samples/input_data/input_data/orchestrator_inputs",
+  "batch_output_dir": null,
+  "calibration_report_output": "out/0409_calibration_report.json",
+  "summary_output": "out/0409_run_summary.json",
+  "trace_log_output": null,
+  "keyword_log_output": null
+}

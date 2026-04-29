@@ -1,0 +1,97 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Meeting Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero">
+      <p class="kicker">AI Meeting Platform</p>
+      <h1>Multi-role Chat Meeting</h1>
+      <p class="subtitle">Ask continuously, let multiple roles discuss, then receive one synthesized answer with an optional discussion trace.</p>
+    </header>
+
+    <section class="panel controls" aria-label="Chat controls">
+      <h2>Ask the AI meeting</h2>
+      <form id="discussion-form">
+        <label for="question">Your question</label>
+        <textarea id="question" name="question" rows="4" placeholder="e.g. Should our lab adopt retrieval-augmented generation for weekly reports?" required></textarea>
+
+        <details class="advanced-settings">
+          <summary>Advanced meeting settings</summary>
+          <div class="settings-grid">
+            <div>
+              <label for="rounds">Internal discussion rounds</label>
+              <input id="rounds" name="rounds" type="number" min="1" max="8" value="1" required />
+            </div>
+            <div>
+              <label for="provider_type">Provider</label>
+              <select id="provider_type" name="provider_type">
+                <option value="">Auto (from YAML)</option>
+                <option value="openai_compatible">OpenAI Compatible</option>
+                <option value="volcano_ark">Volcano Ark</option>
+              </select>
+            </div>
+            <div>
+              <label for="model">Model (optional)</label>
+              <input id="model" name="model" type="text" placeholder="e.g. gpt-4.1" />
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>Discussion roles</legend>
+            <div class="role-grid">
+              <label><input type="checkbox" name="selected_roles" value="host" checked /> Host</label>
+              <label><input type="checkbox" name="selected_roles" value="challenger" checked /> Challenger</label>
+              <label><input type="checkbox" name="selected_roles" value="provoker" checked /> Provoker</label>
+              <label><input type="checkbox" name="selected_roles" value="analyst" checked /> Analyst</label>
+            </div>
+          </fieldset>
+        </details>
+
+        <div class="actions">
+          <button id="start-btn" type="submit">Send Question</button>
+          <button id="reset-btn" type="button">New Conversation</button>
+          <button id="concise-download-btn" type="button" disabled>Download Q&A</button>
+          <button id="detailed-download-btn" type="button" disabled>Download Details</button>
+        </div>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite">Idle</p>
+      <p id="file-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="workspace-grid">
+      <section class="panel chat-panel" aria-label="Conversation output">
+        <div class="panel-head">
+          <h2>Conversation</h2>
+          <span id="conversation-meta">No conversation yet</span>
+        </div>
+        <div id="chat-list" class="chat-list"></div>
+      </section>
+
+      <section class="panel trace-panel" aria-label="Internal discussion trace">
+        <div class="panel-head">
+          <h2>Role Discussion Trace</h2>
+          <span id="turn-count">0 internal turns</span>
+        </div>
+        <div id="trace-list" class="trace-list"></div>
+      </section>
+    </section>
+
+    <section class="panel export" aria-label="Last markdown export">
+      <div class="panel-head">
+        <h2>Last Download Preview</h2>
+      </div>
+      <textarea id="export-output" rows="10" placeholder="Downloaded markdown preview appears here..." readonly></textarea>
+    </section>
+  </main>
+
+  <script src="./app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+config/config.local.yaml
+.env
+.blackboard
+outputs/
+.env.*
+!.env.example
+outputs/
+__pycache__/
+.pytest_cache/

@@ -1,0 +1,12 @@
+﻿# Local-only overrides (do not commit secrets)
+# This file overrides config/config.yaml when present.
+
+model_defaults:
+  # Put your real key here for local runs.
+  # api_key: "<YOUR_ARK_API_KEY>"
+
+  # Optional: override other model defaults locally
+  # provider_type: volcano_ark
+  # base_url: https://ark.cn-beijing.volces.com/api/v3
+  # api_key_env: ARK_API_KEY
+  # model: doubao-seed-2-0-pro-260215

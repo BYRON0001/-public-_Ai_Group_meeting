@@ -1,0 +1,163 @@
+﻿# =========================
+# AI Meeting Config (YAML)
+# =========================
+# Notes:
+# 1) Keep this file under version control, but do NOT commit real API keys.
+# 2) API key can be set by `model_defaults.api_key` or env var name in `model_defaults.api_key_env`.
+# 3) Runtime request can override model settings via /discussion/run payload.provider.
+
+app:
+  # Service display name shown in API metadata and health endpoint.
+  name: ai-group-meeting-platform
+
+  # Global API prefix.
+  # Optional examples: /api, /v1, /internal/api
+  api_prefix: /api
+
+  # Backend bind host.
+  # Common options:
+  # - 0.0.0.0 (allow LAN access)
+  # - 127.0.0.1 (local only)
+  host: 0.0.0.0
+
+  # Backend bind port.
+  # Allowed range: 1-65535
+  port: 8000
+
+  # CORS allowlist for browser frontend.
+  # Add your deployed frontend origin(s) here.
+  cors_origins:
+    - http://localhost:8080
+    - http://127.0.0.1:8080
+
+discussion:
+  # Default rounds when request.rounds is omitted.
+  # Allowed: integer >= 1
+  default_rounds: 2
+
+  # Max rounds accepted by backend validation.
+  # Allowed: integer >= 1
+  max_rounds: 8
+
+  # Number of previous turns included in prompt context.
+  # Allowed: integer >= 0
+  # - 0: no history
+  # - 4~8: usually balanced between quality and token cost
+  turn_history_window: 4
+
+model_defaults:
+  # LLM provider type.
+  # Options:
+  # - volcano_ark: Volcano Engine Ark (recommended here)
+  # - openai_compatible: generic OpenAI-compatible endpoint
+  provider_type: volcano_ark
+
+  # Provider API base URL.
+  # Typical options:
+  # - volcano_ark: https://ark.cn-beijing.volces.com/api/v3
+  # - openai_compatible: https://api.openai.com/v1 (or your gateway URL)
+  base_url: https://ark.cn-beijing.volces.com/api/v3
+
+  # Plain API key (optional).
+  # Keep null in repo; set secret via `.env` or `config/config.local.yaml`.
+  api_key: null
+
+  # Environment variable NAME for API key.
+  # Examples:
+  # - ARK_API_KEY (Volcano Engine Ark)
+  # - OPENAI_API_KEY (OpenAI-compatible)
+  # IMPORTANT: this field stores env var name, not the key value itself.
+  api_key_env: ARK_API_KEY
+
+  # Model ID.
+  # Common Ark examples:
+  # - doubao-seed-2-0-pro-260215
+  # - doubao-seed-2-0-lite-260215
+  # OpenAI-compatible examples:
+  # - gpt-4o-mini
+  # - gpt-4.1-mini
+  model: doubao-seed-2-0-pro-260215
+
+  # Sampling temperature.
+  # Allowed range: 0.0 ~ 2.0
+  # Typical:
+  # - 0.0~0.3: deterministic/strict
+  # - 0.5~0.8: balanced
+  # - 1.0+: more creative/divergent
+  temperature: 0.7
+
+  # Output token cap per turn.
+  # Allowed: integer >= 1
+  # Suggested baseline: 256~1024
+  max_tokens: 512
+
+  # HTTP timeout for one request (seconds).
+  # Allowed: number > 0
+  timeout_seconds: 90
+
+  # Retry count after first attempt fails.
+  # Allowed: integer 0~10
+  # Total attempts = 1 + max_retries
+  max_retries: 1
+
+export:
+  # Max bullet points per speaker in export summary.
+  # Allowed: integer 1~10
+  max_points_per_speaker: 3
+
+  # Max chars per bullet point.
+  # Allowed: integer 20~500
+  max_chars_per_point: 120
+
+  # Whether export output keeps full transcript.
+  # Options: true | false
+  include_transcript: true
+
+analysis:
+  # System prompt used by /api/discussion/analyze.
+  system_prompt: |
+    你是一名简洁的科研组会分析师。将会议记录整理成可操作的 Markdown 格式。仅返回纯文本的 Markdown 格式。内容要简洁、清晰且避免重复。
+
+  # User prompt template for analysis.
+  # Required placeholders: {topic}, {transcript_text}
+  # Optional placeholder: {section_instructions}
+  user_template: |
+    Topic: {topic}
+
+    请提供一份简洁的总结，包含准确的各个部分：
+    {section_instructions}
+
+    Transcript:
+    {transcript_text}
+
+    
+
+
+  # Controls the section list injected into {section_instructions}.
+  section_structure:
+    - "## Core Conclusions (3-5 bullets)"
+    - "## Key Disagreements (if any, 1-3 bullets)"
+    - "## Action Items (3-6 checklist items)"
+
+
+  # Max transcript chars sent to model during analysis (to control token cost).
+  max_transcript_chars: 24000
+
+roles:
+  # Role key is used by request.selected_roles.
+  host:
+    name: Host (Advisor)
+    system_prompt: |
+      您是一位优秀的博士生导师，也是此次组会主持人，拥有广泛的领域知识。请明确讨论范围，维持会议结构，并在每一轮结束时总结共识和分歧。
+  challenger:
+    name: Challenger
+    system_prompt: |
+      您是一位严格的批评者。要找到当前别人做的不好的地方，可以优化的地方，指出薄弱的假设、缺失的证据、极端情况以及可能导致局部最优的执行风险。
+  provoker:
+    name: Provoker
+    system_prompt: |
+      你采用尖锐的反问。促使团队说明时机、策略以及失败情况下的应急计划。
+  analyst:
+    name: Analyst
+    system_prompt: |
+      你是一名客观的评估者。将观点转化为可比较的选项、标准、权衡因素以及可操作的下一步措施。
